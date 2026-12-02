@@ -1,5 +1,5 @@
-using System.Net;
 using Banking.Shared.DTOs;
+using Banking.Shared.Errors;
 using CustomerService.API.Storage;
 
 namespace CustomerService.API.Services;
@@ -47,7 +47,7 @@ public class CustomerService : ICustomerService
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!_store.Customers.TryGetValue(id, out var customer))
-            throw new KeyNotFoundException($"Customer with ID '{id}' was not found.");
+            throw new ResourceNotFoundException($"Customer with ID '{id}' was not found.");
 
         return Task.FromResult(ToDto(customer));
     }
@@ -59,7 +59,7 @@ public class CustomerService : ICustomerService
         while (true)
         {
             if (!_store.Customers.TryGetValue(id, out var customer))
-                throw new KeyNotFoundException($"Customer with ID '{id}' was not found.");
+                throw new ResourceNotFoundException($"Customer with ID '{id}' was not found.");
 
             var updated = customer with
             {
@@ -76,16 +76,13 @@ public class CustomerService : ICustomerService
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         if (!_store.Customers.ContainsKey(id))
-            throw new KeyNotFoundException($"Customer with ID '{id}' was not found.");
+            throw new ResourceNotFoundException($"Customer with ID '{id}' was not found.");
 
-        var response = await _accountHttpClient.DeleteAsync($"/api/accounts/by-customer/{id}", cancellationToken);
-        if (response.StatusCode != HttpStatusCode.NotFound)
-        {
-            response.EnsureSuccessStatusCode();
-        }
+        using var response = await _accountHttpClient.DeleteAsync($"/api/accounts/by-customer/{id}", cancellationToken);
+        response.EnsureSuccessStatusCode();
 
         if (!_store.Customers.TryRemove(id, out _))
-            throw new KeyNotFoundException($"Customer with ID '{id}' was not found.");
+            throw new ResourceNotFoundException($"Customer with ID '{id}' was not found.");
 
         _logger.LogInformation("Deleted customer {CustomerId} and triggered account cleanup.", id);
     }

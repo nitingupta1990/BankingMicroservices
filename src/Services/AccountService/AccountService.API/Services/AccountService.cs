@@ -1,5 +1,6 @@
 using AccountService.API.Storage;
 using Banking.Shared.DTOs;
+using Banking.Shared.Errors;
 
 namespace AccountService.API.Services;
 
@@ -17,7 +18,7 @@ public class AccountService : IAccountService
     public async Task<AccountDto> CreateAsync(CreateAccountDto request, CancellationToken cancellationToken = default)
     {
         if (request.InitialDeposit < 0)
-            throw new ArgumentException("Initial deposit cannot be negative.");
+            throw new InvalidRequestException("Initial deposit cannot be negative.");
 
         await _customerClient.GetCustomerOrThrowAsync(request.CustomerId, cancellationToken);
 
@@ -42,17 +43,17 @@ public class AccountService : IAccountService
         CancellationToken cancellationToken = default)
     {
         if (request.Amount <= 0)
-            throw new ArgumentException("Deposit amount must be greater than zero.");
+            throw new InvalidRequestException("Deposit amount must be greater than zero.");
 
         await _customerClient.GetCustomerOrThrowAsync(request.CustomerId, cancellationToken);
 
         lock (_store.SyncRoot)
         {
             if (!_store.Accounts.TryGetValue(accountId, out var account))
-                throw new KeyNotFoundException($"Account with ID '{accountId}' was not found.");
+                throw new ResourceNotFoundException($"Account with ID '{accountId}' was not found.");
 
             if (account.CustomerId != request.CustomerId)
-                throw new ArgumentException("Customer ID does not match the owner of this account.");
+                throw new InvalidRequestException("Customer ID does not match the owner of this account.");
 
             var updated = account with { Balance = account.Balance + request.Amount };
             _store.Accounts[accountId] = updated;
@@ -66,20 +67,20 @@ public class AccountService : IAccountService
         CancellationToken cancellationToken = default)
     {
         if (request.Amount <= 0)
-            throw new ArgumentException("Withdrawal amount must be greater than zero.");
+            throw new InvalidRequestException("Withdrawal amount must be greater than zero.");
 
         await _customerClient.GetCustomerOrThrowAsync(request.CustomerId, cancellationToken);
 
         lock (_store.SyncRoot)
         {
             if (!_store.Accounts.TryGetValue(accountId, out var account))
-                throw new KeyNotFoundException($"Account with ID '{accountId}' was not found.");
+                throw new ResourceNotFoundException($"Account with ID '{accountId}' was not found.");
 
             if (account.CustomerId != request.CustomerId)
-                throw new ArgumentException("Customer ID does not match the owner of this account.");
+                throw new InvalidRequestException("Customer ID does not match the owner of this account.");
 
             if (account.Balance < request.Amount)
-                throw new InvalidOperationException("Insufficient balance for withdrawal.");
+                throw new BusinessConflictException("Insufficient balance for withdrawal.");
 
             var updated = account with { Balance = account.Balance - request.Amount };
             _store.Accounts[accountId] = updated;
@@ -93,7 +94,7 @@ public class AccountService : IAccountService
         lock (_store.SyncRoot)
         {
             if (!_store.Accounts.TryGetValue(accountId, out account!))
-                throw new KeyNotFoundException($"Account with ID '{accountId}' was not found.");
+                throw new ResourceNotFoundException($"Account with ID '{accountId}' was not found.");
         }
 
         var customer = await _customerClient.GetCustomerOrThrowAsync(account.CustomerId, cancellationToken);
@@ -112,7 +113,7 @@ public class AccountService : IAccountService
         lock (_store.SyncRoot)
         {
             if (!_store.Accounts.Remove(accountId))
-                throw new KeyNotFoundException($"Account with ID '{accountId}' was not found.");
+                throw new ResourceNotFoundException($"Account with ID '{accountId}' was not found.");
         }
 
         return Task.CompletedTask;

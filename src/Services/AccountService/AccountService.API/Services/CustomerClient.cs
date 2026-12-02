@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Banking.Shared.DTOs;
+using Banking.Shared.Errors;
 
 namespace AccountService.API.Services;
 
@@ -15,11 +16,11 @@ public class CustomerClient
 
     public async Task<CustomerDto> GetCustomerOrThrowAsync(Guid customerId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync($"/api/customers/{customerId}", cancellationToken);
+        using var response = await _httpClient.GetAsync($"/api/customers/{customerId}", cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
-            throw new ArgumentException($"Invalid customer ID '{customerId}': customer does not exist.");
+            throw new InvalidRequestException($"Invalid customer ID '{customerId}': customer does not exist.");
         }
 
         response.EnsureSuccessStatusCode();

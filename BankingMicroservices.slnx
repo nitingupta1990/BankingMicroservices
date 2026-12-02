@@ -10,4 +10,5 @@
   <Folder Name="/src/Services/CustomerService/">
     <Project Path="src/Services/CustomerService/CustomerService.API/CustomerService.API.csproj" />
   </Folder>
+  <Project Path="tests/Banking.Tests/Banking.Tests.csproj" />
 </Solution>

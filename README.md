@@ -26,3 +26,11 @@ Invoke-WebRequest "http://localhost:5001/api/customers/$($customer.id)" -Method 
 ```
 
 The account should no longer be present after the delete. Stop the services with `docker compose down`.
+
+## API errors
+
+Both APIs return `application/problem+json` for handled exceptions, with an HTTP status, title, optional detail, and trace ID. Invalid business requests return 400, missing resources 404, and business conflicts such as insufficient funds 409. Customer names, email addresses, and phone numbers must not be empty or whitespace. Customer deletion requires a successful account cleanup response; failures leave the customer in place. An unsuccessful or unreachable downstream HTTP service returns 502, and a downstream timeout returns 504. Unexpected errors return 500 without exposing exception details; the trace ID can be used to find the logged error. Model validation errors also return 400 as problem details.
+
+## Coding and tests
+
+The repository's `.editorconfig` defines the baseline C# formatting conventions. Run `dotnet format BankingMicroservices.slnx --verify-no-changes` to check formatting and analyzers, and `dotnet test BankingMicroservices.slnx` to run the regression tests.

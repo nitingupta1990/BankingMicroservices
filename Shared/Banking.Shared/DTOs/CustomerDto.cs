@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Banking.Shared.DTOs;
 
 public record CustomerDto(
@@ -8,13 +10,13 @@ public record CustomerDto(
 );
 
 public record CreateCustomerDto(
-    string FullName,
-    string Email,
-    string PhoneNumber
+    [Required] string FullName,
+    [Required] string Email,
+    [Required] string PhoneNumber
 );
 
 public record UpdateCustomerDto(
-    string FullName,
-    string Email,
-    string PhoneNumber
+    [Required] string FullName,
+    [Required] string Email,
+    [Required] string PhoneNumber
 );

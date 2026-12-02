@@ -6,6 +6,7 @@ namespace AccountService.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 public class AccountsController : ControllerBase
 {
     private readonly IAccountService _accountService;
@@ -17,6 +18,9 @@ public class AccountsController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType(typeof(AccountDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status504GatewayTimeout)]
     public async Task<ActionResult<AccountDto>> CreateAccount(
         [FromBody] CreateAccountDto request,
         CancellationToken cancellationToken)
@@ -27,6 +31,10 @@ public class AccountsController : ControllerBase
 
     [HttpPost("{accountId:guid}/deposit")]
     [ProducesResponseType(typeof(AccountDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status504GatewayTimeout)]
     public async Task<ActionResult<AccountDto>> AddMoney(
         Guid accountId,
         [FromBody] TransactionRequestDto request,
@@ -38,6 +46,11 @@ public class AccountsController : ControllerBase
 
     [HttpPost("{accountId:guid}/withdraw")]
     [ProducesResponseType(typeof(AccountDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status504GatewayTimeout)]
     public async Task<ActionResult<AccountDto>> WithdrawMoney(
         Guid accountId,
         [FromBody] TransactionRequestDto request,
@@ -49,7 +62,10 @@ public class AccountsController : ControllerBase
 
     [HttpGet("{accountId:guid}")]
     [ProducesResponseType(typeof(AccountDetailsResponseDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status504GatewayTimeout)]
     public async Task<ActionResult<AccountDetailsResponseDto>> GetAccountDetails(
         Guid accountId,
         CancellationToken cancellationToken)
@@ -60,7 +76,7 @@ public class AccountsController : ControllerBase
 
     [HttpDelete("{accountId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteAccount(Guid accountId, CancellationToken cancellationToken)
     {
         await _accountService.DeleteByIdAsync(accountId, cancellationToken);
