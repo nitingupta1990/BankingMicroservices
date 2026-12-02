@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Banking.Shared/Banking.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/AccountService/">
+    <Project Path="src/Services/AccountService/AccountService.API/AccountService.API.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/CustomerService/">
+    <Project Path="src/Services/CustomerService/CustomerService.API/CustomerService.API.csproj" />
+  </Folder>
+</Solution>
